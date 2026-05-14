@@ -12,4 +12,4 @@ export const appEnv = parsedAppEnv.success ? parsedAppEnv.data : null;
 
 export const appEnvError = parsedAppEnv.success
   ? null
-  : "Configure o arquivo web/.env com as variáveis públicas do Firebase antes de usar autenticação.";
+  : "Configure o arquivo .env na raiz do projeto com as variáveis públicas do Firebase e reinicie o servidor Vite.";

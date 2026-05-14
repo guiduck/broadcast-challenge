@@ -45,6 +45,5 @@ Não copiar como arquitetura:
 
 ## Foco Atual
 
-Planejar a spec `004-connections-realtime-crud` para CRUD realtime de conexões, usando a estrutura
-frontend já organizada em `pages`, `context`, `hooks`, `services`, `types`, `utils/validators` e
-`utils/dictionary`.
+Clarificar a spec de mensagens fake em `specs/006-messages-fake-crud/spec.md`, usando as conexões e
+contatos realtime já implementados como base operacional.

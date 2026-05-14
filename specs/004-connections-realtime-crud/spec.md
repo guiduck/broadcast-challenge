@@ -2,7 +2,7 @@
 
 **Feature Branch**: `004-connections-realtime-crud`
 **Created**: 2026-05-14
-**Status**: Draft
+**Status**: Implemented
 **Input**: Criar uma spec pequena para CRUD realtime de conexões do Broadcast Hub usando Firestore, com
 isolamento por cliente autenticado.
 
@@ -182,4 +182,4 @@ Como usuário autenticado, quero excluir conexões minhas, para manter a lista o
 
 ## Next Step
 
-Seguir para `/speckit-plan` desta spec.
+Seguir para `/speckit-specify` da próxima fatia pequena: CRUD realtime de contatos.

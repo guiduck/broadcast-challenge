@@ -73,10 +73,27 @@ export function AuthPage() {
   }
 
   const isSignIn = mode === "signIn";
-  const buttonLabel = isSubmitting ? "Aguarde..." : isSignIn ? "Entrar" : "Criar conta";
+  let buttonLabel = "Criar conta";
+  let cardTitle = "Criar conta";
+  let cardDescription = "Crie seu workspace isolado para o desafio.";
+  let passwordAutoComplete = "new-password";
+
+  if (isSignIn) {
+    buttonLabel = "Entrar";
+    cardTitle = "Entrar no app";
+    cardDescription = "Acesse seu workspace e continue o fluxo operacional.";
+    passwordAutoComplete = "current-password";
+  }
+
+  if (isSubmitting) {
+    buttonLabel = "Aguarde...";
+  }
 
   return (
-    <Box className="canvas-dots-background min-h-screen">
+    <Box
+      className="canvas-dots-background"
+      sx={{ minHeight: "100dvh", width: "100%" }}
+    >
       <Container maxWidth="sm" className="py-8 md:py-12">
         <Stack spacing={3}>
           <Button component={Link} to="/" variant="text" className="self-start">
@@ -95,12 +112,10 @@ export function AuthPage() {
                   Broadcast Hub
                 </Typography>
                 <Typography variant="h4" fontWeight={800}>
-                  {isSignIn ? "Entrar no app" : "Criar conta"}
+                  {cardTitle}
                 </Typography>
                 <Typography color="text.secondary" className="mt-2">
-                  {isSignIn
-                    ? "Acesse seu workspace e continue o fluxo operacional."
-                    : "Crie seu workspace isolado para o desafio."}
+                  {cardDescription}
                 </Typography>
               </Box>
 
@@ -140,7 +155,7 @@ export function AuthPage() {
                   render={({ field }) => (
                     <TextField
                       {...field}
-                      autoComplete={isSignIn ? "current-password" : "new-password"}
+                      autoComplete={passwordAutoComplete}
                       error={Boolean(errors.password)}
                       fullWidth
                       helperText={errors.password?.message}

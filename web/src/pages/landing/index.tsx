@@ -21,6 +21,22 @@ export function LandingPage() {
     window.setTimeout(() => navigate("/auth"), 420);
   }
 
+  const heroAnimation = {
+    opacity: 1,
+    y: 0,
+  };
+  const previewAnimation = {
+    backgroundColor: "rgba(255, 255, 255, 0.72)",
+    scale: 1,
+  };
+
+  if (isTransitioning) {
+    heroAnimation.opacity = 0;
+    heroAnimation.y = -20;
+    previewAnimation.backgroundColor = "#ffffff";
+    previewAnimation.scale = 0.96;
+  }
+
   return (
     <Box className="landing-background min-h-screen overflow-hidden">
       <Container maxWidth="lg" className="py-6">
@@ -47,10 +63,7 @@ export function LandingPage() {
         >
           <Box className="flex-1">
             <motion.div
-              animate={{
-                opacity: isTransitioning ? 0 : 1,
-                y: isTransitioning ? -20 : 0,
-              }}
+              animate={heroAnimation}
               transition={{ duration: 0.35, ease: "easeOut" }}
             >
               <Typography variant="overline" color="primary" fontWeight={800}>
@@ -124,10 +137,7 @@ export function LandingPage() {
           </Box>
 
           <motion.div
-            animate={{
-              backgroundColor: isTransitioning ? "#ffffff" : "rgba(255, 255, 255, 0.72)",
-              scale: isTransitioning ? 0.96 : 1,
-            }}
+            animate={previewAnimation}
             transition={{ duration: 0.42, ease: "easeInOut" }}
             className="w-full max-w-md rounded-xl"
           >

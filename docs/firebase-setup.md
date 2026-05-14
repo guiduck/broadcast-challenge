@@ -110,14 +110,68 @@ devem ficar em `.env` para separar ambientes e evitar configuração hardcoded.
 
 Nunca colocar service account, chave privada ou credenciais administrativas no frontend.
 
-## 9. Regras Mínimas Para Autenticação
+## 9. Regras E Índices Firestore
 
-A fatia de autenticação real versiona `firestore.rules` e `firebase.json` com a regra mínima para
-`clients/{uid}`:
+O projeto versiona `firestore.rules` e `firestore.indexes.json`.
 
-- usuário autenticado pode ler e escrever somente o documento cujo id é igual a `request.auth.uid`;
-- as demais coleções permanecem sem regra permissiva nesta etapa;
-- regras completas para `connections`, `contacts` e `messages` entram na fase de Functions e segurança.
+As regras atuais permitem:
+
+- `clients/{uid}`: usuário autenticado pode ler e escrever somente o documento cujo id é igual a
+  `request.auth.uid`;
+- `connections/{connectionId}`: usuário autenticado pode ler, criar, editar e excluir somente
+  documentos cujo `clientId` seja igual a `request.auth.uid`;
+- `contacts/{contactId}`: usuário autenticado pode ler, criar, editar e excluir somente documentos
+  cujo `clientId` seja igual a `request.auth.uid`, desde que `connectionId` aponte para uma conexão do
+  mesmo usuário;
+- `messages/{messageId}`: usuário autenticado pode ler, criar, editar, cancelar e excluir somente
+  mensagens cujo `clientId` seja igual a `request.auth.uid`, desde que `connectionId` aponte para uma
+  conexão própria e cada item em `contactIds` aponte para um contato próprio da mesma conexão;
+- fallback: qualquer outra coleção permanece bloqueada até a spec correspondente adicionar regras
+  explícitas.
+
+Create/update de `connections` aceita apenas `clientId`, `name`, `createdAt` e `updatedAt`. `name`
+precisa ter de 1 a 80 caracteres, e `clientId` não pode ser trocado para outro usuário.
+
+Create/update de `contacts` aceita apenas `clientId`, `connectionId`, `name`, `phone`, `createdAt` e
+`updatedAt`. `name` precisa ter de 1 a 80 caracteres; `phone` precisa conter 10 ou 11 dígitos; e
+`connectionId` precisa pertencer ao mesmo usuário autenticado.
+
+Create de `messages` aceita apenas `clientId`, `connectionId`, `contactIds`, `text`, `status`,
+`scheduledAt`, `sentAt`, `createdAt` e `updatedAt`. `text` precisa ter de 1 a 500 caracteres;
+`contactIds` precisa ter de 1 a 9 ids únicos; `status` fica limitado a `scheduled`, `sent` e
+`cancelled`. Criações `scheduled` exigem `scheduledAt` futuro e `sentAt == null`; criações `sent`
+exigem `sentAt == request.time` e `scheduledAt == null`. Updates só permitem editar mensagens
+`scheduled`, preservando campos imutáveis, ou cancelar uma `scheduled` para `cancelled`.
+
+O índice composto versionado para conexões é:
+
+- coleção `connections`;
+- `clientId` ASC;
+- `createdAt` DESC.
+
+O índice composto versionado para contatos é:
+
+- coleção `contacts`;
+- `clientId` ASC;
+- `connectionId` ASC;
+- `name` ASC.
+
+Os índices compostos versionados para mensagens são:
+
+- coleção `messages`; `clientId` ASC; `connectionId` ASC; `createdAt` DESC.
+- coleção `messages`; `clientId` ASC; `connectionId` ASC; `status` ASC; `createdAt` DESC.
+- coleção `messages`; `status` ASC; `scheduledAt` ASC, usado pela Function agendada que busca
+  mensagens vencidas.
+
+Depois de implementar ou alterar a Function agendada e os índices, publique Firestore e Functions:
+
+```powershell
+firebase deploy --only firestore,functions
+```
+
+A Function `processScheduledMessages` usa Cloud Scheduler/Functions para rodar a cada 1 minuto em
+`southamerica-east1`. Em projetos reais, confirme que Cloud Functions, Cloud Scheduler e qualquer
+exigência de billing do Firebase estão liberados antes do deploy.
 
 Antes de validar login/cadastro contra Firebase real, confirme:
 
@@ -125,7 +179,7 @@ Antes de validar login/cadastro contra Firebase real, confirme:
 - Authentication > Settings > Authorized domains com `localhost` e o domínio de Hosting autorizado;
 - Firestore Database `(default)` criado. Se o console do app mostrar `Database '(default)' not found`,
   a autenticação já passou e a falha está na criação/leitura de `clients/{uid}` no Firestore;
-- `web/.env` preenchido a partir de `.env.example`.
+- `.env` na raiz do repositório preenchido a partir de `.env.example`.
 
 Quando os provedores de Auth forem configurados pelo Firebase CLI, rode o deploy da configuração antes
 de testar o app:
@@ -142,3 +196,7 @@ Depois de criar o Firestore real, publique regras e índices:
 ```powershell
 firebase deploy --only firestore
 ```
+
+Se a Firebase CLI não estiver instalada, `firebase --version` falhará localmente e a validação das
+rules por Emulator Suite não poderá ser executada nesse ambiente. Nesse caso, instale `firebase-tools`
+ou valide as rules em outro ambiente antes de considerar Firestore real liberado para QA.

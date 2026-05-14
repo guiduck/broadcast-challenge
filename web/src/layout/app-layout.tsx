@@ -14,7 +14,6 @@ const navigationItems = [
   { label: "Conexões", to: "/app/connections" },
   { label: "Contatos", to: "/app/contacts" },
   { label: "Mensagens", to: "/app/messages" },
-  { label: "Tokens", to: "/tokens" },
 ];
 
 export function AppLayout() {
@@ -58,11 +57,11 @@ export function AppLayout() {
               </Button>
             </Stack>
           </Stack>
-          {user?.email ? (
+          {user?.email && (
             <Typography variant="caption" color="text.secondary">
               Conectado como {user.email}
             </Typography>
-          ) : null}
+          )}
         </Container>
       </Box>
       <Container maxWidth="xl" className="py-8">

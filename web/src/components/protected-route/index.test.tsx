@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { AuthContext } from "../context/auth-context";
-import type { AuthContextValue } from "../types/auth";
-import { ProtectedRoute } from "./protected-route";
+import { AuthContext } from "../../context/auth-context";
+import type { AuthContextValue } from "../../types/auth";
+import { ProtectedRoute } from ".";
 
 function renderProtectedRoute(authValue: Partial<AuthContextValue>) {
   const value: AuthContextValue = {

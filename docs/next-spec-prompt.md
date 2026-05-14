@@ -1,66 +1,73 @@
 # Next Spec Prompt
 
-Use este prompt para a próxima etapa `/speckit-plan`.
+Use este prompt para a proxima etapa `/speckit-specify`.
 
 ```text
 ## Command
-speckit.plan
+speckit.specify
 
 ## Objective
-Criar o plano de implementação para `specs/004-connections-realtime-crud/spec.md`, mantendo a fatia
-pequena e focada no CRUD realtime de conexões.
+Criar uma fatia pequena para validacao real, deploy e polish final do desafio Broadcast Hub, sem
+adicionar recursos fora do escopo do MVP.
 
 ## Source Request
-A spec de conexões já foi criada. O próximo passo é planejar a implementação de CRUD realtime usando
-Firestore, com isolamento por `clientId`, sem contatos, mensagens ou campos extras.
+O CRUD realtime de conexoes, contatos e mensagens fake ja esta implementado. A Firebase Function
+agendada `processScheduledMessages` tambem foi implementada em codigo e testes, mas o ambiente local
+nao possui Firebase CLI/Emulator Suite. A proxima etapa deve preparar a validacao integrada e a entrega
+final do desafio.
 
 ## Project Context
-- Spec alvo: `specs/004-connections-realtime-crud/spec.md`.
-- A spec já foi clarificada.
-- Frontend: React, TypeScript, Vite, Material UI, Tailwind CSS, React Router, Firebase Web SDK,
-  React Hook Form, Zod, Vitest e Testing Library.
-- Auth já existe via Firebase Auth e `useAuth`.
-- `clients/{uid}` é garantido após login/cadastro.
-- Firestore deve usar coleções top-level planas e listeners realtime.
-- Não usar subcoleções.
-- UI/copy em português; código, hooks, services, types e campos internos em inglês.
-- Arquivos e pastas em `web/src` usam kebab-case.
-- Páginas ficam em `web/src/pages/<page>/index.tsx`.
-- Services ficam em `web/src/services`.
-- Hooks encapsulam estado assíncrono/realtime em `web/src/hooks`.
-- Validators Zod ficam em `web/src/utils/validators`.
-- Dicionários estáticos ficam em `web/src/utils/dictionary`.
-- Tipos compartilhados ficam em `web/src/types`.
-- Testes colocalizados usam `*.test.ts(x)`; roots `index.tsx` usam `index.test.tsx`.
+- App: Broadcast Hub, SaaS fake de broadcast para conexoes, contatos e mensagens agendadas.
+- Frontend: React, TypeScript, Vite, Material UI, Tailwind CSS e Firebase Web SDK em `web/`.
+- Backend: Firebase Functions TypeScript em `functions/`.
+- Persistencia: Firestore com colecoes top-level `clients`, `connections`, `contacts` e `messages`.
+- Deploy alvo: Firebase Hosting, Firestore e Firebase Functions.
+- Handoff atual: `docs/handoff.md`.
+- Roadmap atual: `docs/roadmap.md`.
+- Spec recem-implementada: `specs/007-scheduled-message-processor/`.
+- README e `.env.example` foram consolidados como onboarding tecnico do projeto; manter esses arquivos
+  atualizados se a proxima fatia alterar setup, deploy, contratos ou comandos.
+- Erros operacionais de conexoes, contatos e mensagens agora sao tratados nos hooks e exibidos em
+  alertas/erros inline; loaders de listas usam skeletons com pulse.
+- Paginas operacionais devem manter `index.tsx` focado em renderizacao; logica de URL, filtros,
+  dialogos, labels derivados e handlers fica em `use-<page>-page.ts` dentro da propria pasta.
+- Ao consumir hooks locais de pagina, destructurar os valores explicitamente no `index.tsx`; no retorno
+  do hook, manter estado/derivados primeiro, uma linha em branco, depois actions/handlers/setters.
 
 ## Requirements
-- Planejar types, validators, service Firestore, hook realtime e UI da página de conexões.
-- Respeitar as clarificações: `name` trimado, obrigatório e limitado a 80 caracteres; duplicatas
-  permitidas; ordenação por `createdAt` descendente; diálogo Material UI compartilhado para criar/editar;
-  confirmação antes de excluir; sem optimistic update nesta fatia.
-- Planejar rules Firestore para `connections` com isolamento por `clientId`.
-- Planejar testes unitários/componentes para validator, service/hook quando viável e página.
-- Preservar autenticação, landing, dashboard e demais rotas.
-- Não introduzir React Query, Axios, REST API, contatos, mensagens ou cascade delete.
-- Não adicionar campos extras em conexão além de `name` como campo de produto.
-- Incluir validação de `npm.cmd run test`, `npm.cmd run typecheck` e `npm.cmd run build`.
-- Incluir closeout documental: `docs/handoff.md`, `docs/roadmap.md` e `docs/next-spec-prompt.md`.
+- Definir uma fatia pequena para validacao real ou em emuladores de Auth, Firestore, Functions e
+  Hosting.
+- Validar publicacao de `firestore.rules`, `firestore.indexes.json` e `processScheduledMessages`.
+- Validar que mensagens `scheduled` vencidas viram `sent` pela Function agendada e que mensagens
+  futuras, `cancelled` e ja `sent` sao ignoradas.
+- Validar que `/app/connections`, `/app/contacts` e `/app/messages` continuam isoladas por `clientId`.
+- Revisar responsividade e polish das telas principais contra o prototipo, mantendo copy em portugues.
+- Preservar o padrao smooth de erro/loading: sem tela branca em erros comuns, com mensagens visiveis e
+  skeletons para listas carregando.
+- Preservar JSX sem ternarios aninhados e sem `? ... : null`; preferir blocos booleanos com `&&`.
+- Preparar checklist de entrega final com comandos, smoke manual, URL publica e limitacoes conhecidas.
+- Preservar e atualizar o README se a validacao/deploy mudar comandos, URL publica, envs ou contratos.
+- Nao adicionar SMS, WhatsApp, email, provider, webhook, templates, anexos, analytics avancado,
+  subcolecoes ou novo modelo de permissao.
+- Preservar a landing pessoal de Guilherme Figueiredo e a transicao landing -> login.
 
-## Existing Artifact Considerations
-- Atualizar `docs/domain-model.md` apenas se a spec exigir mais detalhe sobre `Connection`.
-- Atualizar `docs/architecture.md` com o padrão de service/hook realtime para Firestore.
-- Atualizar `firestore.rules` e, se necessário, `firestore.indexes.json`.
-- Considerar `docs/reference-ui.md` e `references/broadcast-hub-prototype/` como referência visual,
-  não como arquitetura.
+## Artifact Considerations
+- A spec deve permanecer pequena; se deploy real e polish visual ficarem grandes demais, separar em
+  fases claras dentro da mesma spec ou recomendar nova fatia.
+- Atualizar docs afetados, `docs/handoff.md`, `docs/roadmap.md` e este arquivo ao fim da implementacao
+  futura.
+- Se Firebase CLI continuar indisponivel, registrar exatamente quais validacoes ficam pendentes e qual
+  comando deve ser executado em outro ambiente.
 
 ## Risks / Assumptions
-- Assumir que Firestore Database `(default)` existe no projeto de validação.
-- O listener realtime deve ser limpo corretamente para evitar vazamento ao trocar de rota.
-- Rules devem bloquear acesso cruzado mesmo que a UI filtre por `clientId`.
-- Evitar plano grande que misture contatos ou mensagens.
+- Deploy de Functions pode exigir billing/servicos habilitados no projeto Firebase.
+- Indices Firestore podem levar alguns minutos para ficar prontos apos deploy.
+- A Function agendada pode nao executar imediatamente; smoke deve prever aguardar ou acionar validacao
+  via emulador quando disponivel.
+- O aviso de chunk grande do build web pode permanecer aceitavel por Material UI/Firebase neste MVP.
 
 ## Expected Output
-- `specs/004-connections-realtime-crud/plan.md` com fases pequenas e ordem de implementação.
-- Contratos, estrutura de arquivos, validações e riscos claros.
-- Próximo passo sugerido para `/speckit-tasks`.
+- Spec clara para validacao/deploy/polish final, com criterios de aceitacao testaveis.
+- Escopo explicitamente limitado ao fechamento do desafio.
+- Riscos e validacoes manuais descritos sem inflar produto.
 ```

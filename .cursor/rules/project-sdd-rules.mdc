@@ -30,6 +30,14 @@ alwaysApply: true
   - keep shared schema/domain/form types outside validators, preferably under `web/src/types`;
   - keep pages under `web/src/pages/<page-slug>/index.tsx`;
   - name page subcomponents with kebab-case files inside the page folder;
+  - keep page-specific orchestration hooks inside the page folder, named `use-<page-slug>-page.ts`;
+  - keep page `index.tsx` files focused on JSX/rendering, with URL sync, selection, dialogs, filters,
+    derived labels, success messages, and submit/delete handlers moved into the page hook;
+  - destructure page hook returns in page components instead of using a broad `page` object in JSX;
+    in the hook return object, list state/derived values first, then one blank line, then
+    actions/handlers/setters;
+  - in JSX, prefer boolean render blocks with `&&`; avoid nested ternaries and avoid `? ... : null`;
+    compute labels, props, and branching state before the return when needed;
   - name test files as `<component-or-module-name>.test.tsx` or `<component-or-module-name>.test.ts`;
   - when testing a folder root implemented in `index.tsx`, use `index.test.tsx`; page subcomponents
     keep their kebab-case base name, for example `summary-content.tsx` and

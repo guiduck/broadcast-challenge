@@ -1,18 +1,292 @@
-rules_version='2'
+rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasOnlyConnectionFields(data) {
+      return data.keys().hasOnly([
+        "clientId",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasRequiredConnectionFields(data) {
+      return data.keys().hasAll([
+        "clientId",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasValidConnectionName(data) {
+      return data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 80;
+    }
+
+    function isValidConnectionCreate() {
+      return hasOnlyConnectionFields(request.resource.data) &&
+        hasRequiredConnectionFields(request.resource.data) &&
+        request.resource.data.clientId == request.auth.uid &&
+        hasValidConnectionName(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidConnectionUpdate() {
+      return hasOnlyConnectionFields(request.resource.data) &&
+        request.resource.data.clientId == request.auth.uid &&
+        resource.data.clientId == request.auth.uid &&
+        hasValidConnectionName(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function hasOnlyContactFields(data) {
+      return data.keys().hasOnly([
+        "clientId",
+        "connectionId",
+        "name",
+        "phone",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasRequiredContactFields(data) {
+      return data.keys().hasAll([
+        "clientId",
+        "connectionId",
+        "name",
+        "phone",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasValidContactName(data) {
+      return data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 80;
+    }
+
+    function hasValidContactPhone(data) {
+      return data.phone is string &&
+        data.phone.matches("^[0-9]{10,11}$");
+    }
+
+    function isOwnedConnection(connectionId) {
+      return connectionId is string &&
+        exists(/databases/$(database)/documents/connections/$(connectionId)) &&
+        get(/databases/$(database)/documents/connections/$(connectionId)).data.clientId == request.auth.uid;
+    }
+
+    function isOwnedMessageConnection(connectionId) {
+      return connectionId is string &&
+        get(/databases/$(database)/documents/connections/$(connectionId)).data.clientId == request.auth.uid;
+    }
+
+    function isOwnedMessageContact(contactId, connectionId) {
+      let contact = get(/databases/$(database)/documents/contacts/$(contactId)).data;
+
+      return contactId is string &&
+        contact.clientId == request.auth.uid &&
+        contact.connectionId == connectionId;
+    }
+
+    function hasOnlyMessageFields(data) {
+      return data.keys().hasOnly([
+        "clientId",
+        "connectionId",
+        "contactIds",
+        "text",
+        "status",
+        "scheduledAt",
+        "sentAt",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasRequiredMessageFields(data) {
+      return data.keys().hasAll([
+        "clientId",
+        "connectionId",
+        "contactIds",
+        "text",
+        "status",
+        "scheduledAt",
+        "sentAt",
+        "createdAt",
+        "updatedAt"
+      ]);
+    }
+
+    function hasValidMessageText(data) {
+      return data.text is string &&
+        data.text.size() >= 1 &&
+        data.text.size() <= 500;
+    }
+
+    function hasValidMessageStatus(data) {
+      return data.status in ["scheduled", "sent", "cancelled"];
+    }
+
+    function hasValidContactIdsShape(data) {
+      return data.contactIds is list &&
+        data.contactIds.size() >= 1 &&
+        data.contactIds.size() <= 9 &&
+        (data.contactIds.size() < 1 || data.contactIds[0] is string) &&
+        (data.contactIds.size() < 2 || data.contactIds[1] is string) &&
+        (data.contactIds.size() < 3 || data.contactIds[2] is string) &&
+        (data.contactIds.size() < 4 || data.contactIds[3] is string) &&
+        (data.contactIds.size() < 5 || data.contactIds[4] is string) &&
+        (data.contactIds.size() < 6 || data.contactIds[5] is string) &&
+        (data.contactIds.size() < 7 || data.contactIds[6] is string) &&
+        (data.contactIds.size() < 8 || data.contactIds[7] is string) &&
+        (data.contactIds.size() < 9 || data.contactIds[8] is string);
+    }
+
+    function hasUniqueMessageContactIds(data) {
+      return data.contactIds.toSet().size() == data.contactIds.size();
+    }
+
+    function hasOwnedMessageContacts(data) {
+      return isOwnedMessageConnection(data.connectionId) &&
+        (data.contactIds.size() < 1 || isOwnedMessageContact(data.contactIds[0], data.connectionId)) &&
+        (data.contactIds.size() < 2 || isOwnedMessageContact(data.contactIds[1], data.connectionId)) &&
+        (data.contactIds.size() < 3 || isOwnedMessageContact(data.contactIds[2], data.connectionId)) &&
+        (data.contactIds.size() < 4 || isOwnedMessageContact(data.contactIds[3], data.connectionId)) &&
+        (data.contactIds.size() < 5 || isOwnedMessageContact(data.contactIds[4], data.connectionId)) &&
+        (data.contactIds.size() < 6 || isOwnedMessageContact(data.contactIds[5], data.connectionId)) &&
+        (data.contactIds.size() < 7 || isOwnedMessageContact(data.contactIds[6], data.connectionId)) &&
+        (data.contactIds.size() < 8 || isOwnedMessageContact(data.contactIds[7], data.connectionId)) &&
+        (data.contactIds.size() < 9 || isOwnedMessageContact(data.contactIds[8], data.connectionId));
+    }
+
+    function hasValidMessageBase(data) {
+      return hasOnlyMessageFields(data) &&
+        hasRequiredMessageFields(data) &&
+        data.clientId == request.auth.uid &&
+        data.connectionId is string &&
+        hasValidMessageText(data) &&
+        hasValidMessageStatus(data) &&
+        hasValidContactIdsShape(data) &&
+        hasUniqueMessageContactIds(data) &&
+        hasOwnedMessageContacts(data);
+    }
+
+    function isValidScheduledMessageCreate() {
+      return hasValidMessageBase(request.resource.data) &&
+        request.resource.data.status == "scheduled" &&
+        request.resource.data.scheduledAt is timestamp &&
+        request.resource.data.scheduledAt > request.time &&
+        request.resource.data.sentAt == null &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidSentMessageCreate() {
+      return hasValidMessageBase(request.resource.data) &&
+        request.resource.data.status == "sent" &&
+        request.resource.data.scheduledAt == null &&
+        request.resource.data.sentAt == request.time &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidScheduledMessageEdit() {
+      return resource.data.clientId == request.auth.uid &&
+        resource.data.status == "scheduled" &&
+        hasValidMessageBase(request.resource.data) &&
+        request.resource.data.clientId == resource.data.clientId &&
+        request.resource.data.connectionId == resource.data.connectionId &&
+        request.resource.data.status == "scheduled" &&
+        request.resource.data.sentAt == resource.data.sentAt &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.scheduledAt is timestamp &&
+        request.resource.data.scheduledAt > request.time &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidScheduledMessageCancel() {
+      return resource.data.clientId == request.auth.uid &&
+        resource.data.status == "scheduled" &&
+        hasOnlyMessageFields(request.resource.data) &&
+        hasRequiredMessageFields(request.resource.data) &&
+        request.resource.data.clientId == resource.data.clientId &&
+        request.resource.data.connectionId == resource.data.connectionId &&
+        request.resource.data.contactIds == resource.data.contactIds &&
+        request.resource.data.text == resource.data.text &&
+        request.resource.data.status == "cancelled" &&
+        request.resource.data.scheduledAt == resource.data.scheduledAt &&
+        request.resource.data.sentAt == resource.data.sentAt &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidContactCreate() {
+      return hasOnlyContactFields(request.resource.data) &&
+        hasRequiredContactFields(request.resource.data) &&
+        request.resource.data.clientId == request.auth.uid &&
+        isOwnedConnection(request.resource.data.connectionId) &&
+        hasValidContactName(request.resource.data) &&
+        hasValidContactPhone(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    function isValidContactUpdate() {
+      return hasOnlyContactFields(request.resource.data) &&
+        request.resource.data.clientId == request.auth.uid &&
+        resource.data.clientId == request.auth.uid &&
+        isOwnedConnection(request.resource.data.connectionId) &&
+        hasValidContactName(request.resource.data) &&
+        hasValidContactPhone(request.resource.data) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+    }
+
+    match /clients/{userId} {
+      allow read, create, update: if isOwner(userId);
+      allow delete: if false;
+    }
+
+    match /connections/{connectionId} {
+      allow read: if isSignedIn() && resource.data.clientId == request.auth.uid;
+      allow create: if isSignedIn() && isValidConnectionCreate();
+      allow update: if isSignedIn() && isValidConnectionUpdate();
+      allow delete: if isSignedIn() && resource.data.clientId == request.auth.uid;
+    }
+
+    match /contacts/{contactId} {
+      allow read: if isSignedIn() && resource.data.clientId == request.auth.uid;
+      allow create: if isSignedIn() && isValidContactCreate();
+      allow update: if isSignedIn() && isValidContactUpdate();
+      allow delete: if isSignedIn() && resource.data.clientId == request.auth.uid;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isSignedIn() && resource.data.clientId == request.auth.uid;
+      allow create: if isSignedIn() &&
+        (isValidScheduledMessageCreate() || isValidSentMessageCreate());
+      allow update: if isSignedIn() &&
+        (isValidScheduledMessageEdit() || isValidScheduledMessageCancel());
+      allow delete: if isSignedIn() && resource.data.clientId == request.auth.uid;
+    }
+
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2026, 6, 13);
+      allow read, write: if false;
     }
   }
 }

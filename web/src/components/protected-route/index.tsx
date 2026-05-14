@@ -1,7 +1,7 @@
 import { Alert, Box, CircularProgress, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../hooks/use-auth";
+import { useAuth } from "../../hooks/use-auth";
 
 type ProtectedRouteProps = {
   children: ReactNode;
@@ -12,9 +12,7 @@ export function AuthLoadingState() {
     <Box className="app-background flex min-h-screen items-center justify-center p-6">
       <Stack spacing={2} alignItems="center">
         <CircularProgress aria-label="Carregando autenticação" />
-        <Typography color="text.secondary">
-          Preparando sua área...
-        </Typography>
+        <Typography color="text.secondary">Preparando sua área...</Typography>
       </Stack>
     </Box>
   );

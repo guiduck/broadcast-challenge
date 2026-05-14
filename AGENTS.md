@@ -56,6 +56,14 @@ Frontend organization rules:
 - Keep shared schema, domain, and form types separate from validators, preferably in `web/src/types`.
 - Keep pages in `web/src/pages/<page-slug>/index.tsx`.
 - Keep page-specific subcomponents inside the page folder, named with kebab-case file names.
+- Keep page-specific orchestration hooks inside the page folder, named `use-<page-slug>-page.ts`.
+  Pages should keep JSX focused on rendering and delegate URL sync, selection, dialogs, filters,
+  derived labels, success messages, and submit/delete handlers to that hook.
+- When consuming page hooks in a page, destructure returned values explicitly instead of keeping a
+  broad `page` object in JSX. In the hook return object, list state/derived values first, then leave
+  one blank line, then list actions/handlers/setters.
+- In JSX, prefer boolean render blocks with `&&`. Avoid nested ternaries and avoid `? ... : null` in
+  page/component markup; compute labels, props, and branching state before the return when needed.
 - Name test files as `<component-or-module-name>.test.tsx` or `<component-or-module-name>.test.ts`.
 - When testing a page or folder root implemented in `index.tsx`, keep the colocated test as
   `index.test.tsx`; page subcomponents keep their kebab-case base name, for example
