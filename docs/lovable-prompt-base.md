@@ -1,23 +1,30 @@
 # Lovable Prompt Base
 
-Use this as the baseline for prototype prompts.
+Este arquivo registra a base usada para o protótipo Lovable do Broadcast Hub.
 
-```text
-Create a complete, navigable prototype for "{{PROJECT_OR_FEATURE_NAME}}".
+O protótipo final aceito está em:
 
-Use the project documentation in docs/ as the product source of truth.
-Use references/lovable-template/ as structure inspiration.
-Use references/images/ as visual inspiration when provided.
+- `references/broadcast-hub-prototype/`
 
-The prototype must include:
-- realistic screens and navigation
-- concrete sample data
-- loading, empty, and error states
-- responsive desktop/tablet/mobile behavior
-- accessible focus states and contrast
-- production-quality UI polish
+Para a implementação de produção, usar o protótipo apenas como referência visual e de fluxo.
 
-Do not build a generic landing page unless the request is specifically for a landing page.
-Build the actual product workflow as the first screen.
-```
+Regras que continuam válidas:
 
+- primeira tela: landing pessoal de Guilherme Figueiredo
+- transição animada da landing para login/cadastro
+- app em português
+- dashboard operacional
+- CRUD visual de conexões
+- CRUD visual de contatos
+- fluxo de mensagens fake e agendadas
+- filtros de mensagens enviadas e agendadas
+- tela de design tokens
+
+Na produção, substituir a stack gerada pelo Lovable por:
+
+- React + Vite + TypeScript
+- Material UI para componentes
+- Tailwind CSS para estilização
+- Firebase Auth
+- Firestore realtime
+- Firebase Functions

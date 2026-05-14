@@ -1,47 +1,114 @@
-# Agent SDD Boilerplate
+# Broadcast Hub
 
-Reusable starter kit for projects that use:
+Broadcast Hub é um desafio prático full-stack senior: um SaaS simples para gerenciar conexões,
+contatos e mensagens fake/agendadas com isolamento por cliente.
 
-- documentation-first product discovery in `docs/`
-- Lovable prototypes from `references/lovable-template/`
-- GitHub Spec Kit artifacts in `.specify/` and `specs/`
-- shared Cursor and Codex agent workflows
-- mandatory documentation closeout after implementation
+O texto voltado ao usuário deve ser em português, usando o protótipo Lovable em
+`references/broadcast-hub-prototype/` como referência visual e de fluxo. O protótipo não deve ser
+copiado como arquitetura final: ele serve para guiar layout, navegação, tokens e experiência.
 
-## How To Use
+Código, nomes de funções, tipos, hooks, arquivos e campos internos devem ser escritos em inglês.
 
-Copy this folder's contents into a new repository root, then replace placeholder text such as
-`{{PROJECT_NAME}}`, `{{PRIMARY_STACK}}`, and `{{ACTIVE_SPEC_PLAN}}`.
+Arquivos e pastas do frontend em `web/src` devem usar kebab-case. A organização alvo separa
+responsabilidades em `context`, `hooks`, `types`, `utils/validators` e `pages`, com páginas em
+`web/src/pages/<page>/index.tsx`. Consulte `docs/architecture.md` para a estrutura completa.
 
-Recommended bootstrap order:
+## Stack Obrigatória
 
-1. Copy `AGENTS.md`, `CODEX.md`, `.cursor/`, `.codex/`, `docs/`, and `references/`.
-2. Install or initialize GitHub Spec Kit so `.specify/` exists.
-3. Fill `docs/overview.md`, `docs/vision.md`, `docs/architecture.md`, `docs/roadmap.md`, and
-   `docs/handoff.md`.
-4. Add stack-specific skills under `.agents/skills/` when a project needs them.
-5. Run the first `/speckit.constitution` or `/speckit.specify` using the prompt-engineer workflow.
+- Frontend: React, TypeScript e Vite em `web/`
+- Componentes: Material UI
+- Estilização: Tailwind CSS
+- Autenticação: Firebase Auth
+- Banco: Firestore com listeners em tempo real
+- Jobs: Firebase Functions
+- Deploy: Firebase Hosting
 
-## Design
+## Escopo Do MVP
 
-Cursor is the source of truth for long-form workflow skills:
+O MVP deve conter apenas o que foi pedido no desafio, mais duas telas de referência visual:
 
-- `.cursor/rules/project-sdd-rules.mdc`
-- `.cursor/skills/**/SKILL.md`
+- landing page pessoal de boas-vindas para Guilherme Figueiredo
+- login/cadastro com Firebase Auth
+- CRUD de conexões, onde uma conexão possui apenas nome
+- CRUD de contatos, onde um contato possui apenas nome e telefone
+- CRUD de mensagens fake para contatos selecionados
+- envio fake imediato
+- agendamento de mensagem
+- filtro de mensagens enviadas e agendadas
+- Firebase Function para marcar mensagens agendadas como enviadas no horário do disparo
+- tela de design tokens
 
-Codex loads the same behavior through mirrors:
+## Restrições Importantes
 
-- `AGENTS.md`
-- `.codex/skills/**/SKILL.md`
+- O sistema deve ser SaaS: cada cliente vê apenas seus próprios dados.
+- Nenhum cliente pode acessar dados de outro cliente.
+- Não usar subcoleções no Firestore.
+- Usar coleções planas com campos internos como `clientId` e `connectionId`.
+- Usar recursos de tempo real do Firestore nas listas operacionais.
+- Seguir paradigma funcional; evitar modelos de domínio baseados em classes.
+- Não implementar envio real de mensagens.
 
-This keeps both agents aligned without maintaining two divergent instruction sets.
+## Fluxo Do Produto
 
-## Expected Project Loop
+1. O avaliador abre a landing page pessoal.
+2. A landing agradece a oportunidade e apresenta Guilherme.
+3. O CTA leva para login/cadastro com transição animada.
+4. O usuário entra no app.
+5. O usuário gerencia conexões.
+6. O usuário gerencia contatos de uma conexão.
+7. O usuário cria, envia fake, agenda, edita, exclui e filtra mensagens.
+8. A Function atualiza mensagens agendadas vencidas para enviadas.
 
-1. Develop idea and product docs in `docs/`.
-2. Generate a navigable Lovable prototype from docs plus `references/lovable-template/`.
-3. Use the prototype as frontend/model reference while specifying the scalable application.
-4. Run Spec Kit: constitution, specify, clarify, plan, tasks, implement.
-5. After implementation, update affected docs, `docs/handoff.md`, `docs/roadmap.md`, and
-   `docs/next-spec-prompt.md`.
+## Referência Visual
 
+- Protótipo Lovable: `references/broadcast-hub-prototype/`
+- Página inicial de referência: `references/broadcast-hub-prototype/src/routes/index.tsx`
+- Tela de tokens: `references/broadcast-hub-prototype/src/routes/tokens.tsx`
+- Estilos/tokens do protótipo: `references/broadcast-hub-prototype/src/styles.css`
+
+Na produção:
+
+- manter textos e labels em português
+- manter código e identificadores internos em inglês
+- usar Material UI em vez dos componentes Radix/shadcn gerados pelo Lovable
+- usar Tailwind para layout, espaçamento e ajustes visuais
+- manter o app enxuto e fiel ao desafio
+
+## Configuração Firebase
+
+Consulte `docs/firebase-setup.md` e preencha `.env` a partir de `.env.example`.
+
+Nunca commit valores reais de `.env`.
+
+## Desenvolvimento Local
+
+Frontend:
+
+```powershell
+cd web
+npm install
+npm run dev
+```
+
+Validação do frontend:
+
+```powershell
+cd web
+npm run test
+npm run typecheck
+npm run build
+```
+
+Functions:
+
+```powershell
+cd functions
+npm install
+npm run typecheck
+npm run build
+```
+
+## Próximo Passo
+
+O próximo passo recomendado está em `docs/next-spec-prompt.md`: planejar a spec
+`004-connections-realtime-crud` para CRUD realtime de conexões.

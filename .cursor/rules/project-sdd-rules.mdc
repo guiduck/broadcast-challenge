@@ -18,6 +18,22 @@ alwaysApply: true
 - For feature/risk review before implementation, consider `change-impact-review`.
 - For Lovable prototype prompts, load `lovable-prompt-engineer` and use `docs/` plus
   `references/lovable-template/`.
+- Frontend organization rules for this project:
+  - use kebab-case for frontend file and folder names under `web/src`;
+  - keep React component and hook identifiers in normal TypeScript casing inside the files;
+  - keep providers and contexts under `web/src/context`;
+  - keep reusable hooks under `web/src/hooks`;
+  - keep external service integrations and imperative SDK calls under `web/src/services`;
+  - keep Zod validators under `web/src/utils/validators`;
+  - keep static UI/product dictionaries under `web/src/utils/dictionary`, with one kebab-case or
+    domain file per dictionary;
+  - keep shared schema/domain/form types outside validators, preferably under `web/src/types`;
+  - keep pages under `web/src/pages/<page-slug>/index.tsx`;
+  - name page subcomponents with kebab-case files inside the page folder;
+  - name test files as `<component-or-module-name>.test.tsx` or `<component-or-module-name>.test.ts`;
+  - when testing a folder root implemented in `index.tsx`, use `index.test.tsx`; page subcomponents
+    keep their kebab-case base name, for example `summary-content.tsx` and
+    `summary-content.test.tsx`.
 - If `docs/`, the constitution, and generated spec artifacts disagree, surface the conflict and
   resolve it explicitly before proceeding.
 - At the end of every implementation, update all affected documentation plus `docs/handoff.md` and

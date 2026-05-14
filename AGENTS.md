@@ -10,13 +10,58 @@ For Codex, use this file as the top-level project brief and load mirrored workfl
 
 Treat `README.md` and the files in `docs/` as the current product context.
 
-Replace these placeholders for each project:
+Project-specific context:
 
-- `{{PROJECT_NAME}}`: project name
-- `{{PRODUCT_ONE_LINER}}`: short description of the product
-- `{{PRIMARY_STACK}}`: main stack, for example FastAPI/PostgreSQL, Next.js/PostgreSQL, or another stack
-- `{{DEPLOYMENT_TARGET}}`: target deployment/runtime
-- `{{PRIMARY_UI}}`: prototype, extension, web app, mobile app, CLI, or other operational UI
+- Project name: Broadcast Hub
+- Product one-liner: SaaS de broadcast fake para conexões, contatos e mensagens agendadas.
+- Primary stack: React, TypeScript, Vite, Firebase Auth, Firestore, Firebase Functions, Material UI,
+  and Tailwind CSS.
+- Deployment target: Firebase Hosting plus Firebase Functions.
+- Primary UI: personal landing page followed by an operational web app dashboard.
+
+Broadcast Hub rules:
+
+- Keep user-facing product copy in Portuguese.
+- Keep code identifiers in English: file names, function names, hooks, types, constants, collection
+  helpers, and internal field names.
+- Keep implementation work in small Spec Kit slices; avoid large all-in-one specs.
+- The first user-facing screen is Guilherme Figueiredo's personal landing page.
+- The landing page must thank the reviewer for the challenge opportunity and link to LinkedIn,
+  GitHub, and portfolio.
+- Preserve the animated landing-to-login transition as a product/UI decision.
+- Use `references/broadcast-hub-prototype/` as a visual and workflow reference only; production
+  architecture must remain clean.
+- Use Material UI for components and Tailwind CSS for styling/layout refinements.
+- Use `web/` for the Vite React frontend and `functions/` for Firebase Functions.
+- Do not use Firestore subcollections. Use flat collections with tenant fields such as `clientId`.
+- Use Firestore realtime listeners for operational lists.
+- Keep contact product fields limited to name and phone: UI labels in Portuguese, code fields as
+  `name` and `phone`.
+- Keep connection product fields limited to name: UI label in Portuguese, code field as `name`.
+- Enforce SaaS tenant isolation in data access and Firestore security rules.
+- Preserve the challenge requirement for functional programming style; avoid class-based domain
+  models.
+
+Frontend organization rules:
+
+- Use kebab-case for frontend file and folder names under `web/src`.
+- Keep React component, hook, function, type, constant, and field identifiers in normal English
+  TypeScript casing inside files.
+- Keep providers and contexts in `web/src/context`.
+- Keep reusable hooks in `web/src/hooks`.
+- Keep external service integrations and imperative SDK calls in `web/src/services`.
+- Keep Zod validators in `web/src/utils/validators`.
+- Keep static UI/product dictionaries in `web/src/utils/dictionary`, with one kebab-case or domain
+  file per dictionary.
+- Keep shared schema, domain, and form types separate from validators, preferably in `web/src/types`.
+- Keep pages in `web/src/pages/<page-slug>/index.tsx`.
+- Keep page-specific subcomponents inside the page folder, named with kebab-case file names.
+- Name test files as `<component-or-module-name>.test.tsx` or `<component-or-module-name>.test.ts`.
+- When testing a page or folder root implemented in `index.tsx`, keep the colocated test as
+  `index.test.tsx`; page subcomponents keep their kebab-case base name, for example
+  `summary-content.tsx` and `summary-content.test.tsx`.
+- Do not create broad feature folders such as `web/src/auth` that mix provider, hook, types, schemas,
+  validators, and tests.
 
 Default product workflow:
 
@@ -52,7 +97,7 @@ For Lovable prototypes, load:
 
 The active plan reference is:
 
-- `{{ACTIVE_SPEC_PLAN}}`
+- `docs/next-spec-prompt.md`
 
 ## Conflict Handling
 
