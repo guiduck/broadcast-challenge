@@ -235,6 +235,24 @@ service cloud.firestore {
         request.resource.data.updatedAt == request.time;
     }
 
+    function isValidDueScheduledMessageSend() {
+      return resource.data.clientId == request.auth.uid &&
+        resource.data.status == "scheduled" &&
+        resource.data.scheduledAt is timestamp &&
+        resource.data.scheduledAt <= request.time &&
+        hasOnlyMessageFields(request.resource.data) &&
+        hasRequiredMessageFields(request.resource.data) &&
+        request.resource.data.clientId == resource.data.clientId &&
+        request.resource.data.connectionId == resource.data.connectionId &&
+        request.resource.data.contactIds == resource.data.contactIds &&
+        request.resource.data.text == resource.data.text &&
+        request.resource.data.status == "sent" &&
+        request.resource.data.scheduledAt == resource.data.scheduledAt &&
+        request.resource.data.sentAt == request.time &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+    }
+
     function isValidContactCreate() {
       return hasOnlyContactFields(request.resource.data) &&
         hasRequiredContactFields(request.resource.data) &&
@@ -281,7 +299,11 @@ service cloud.firestore {
       allow create: if isSignedIn() &&
         (isValidScheduledMessageCreate() || isValidSentMessageCreate());
       allow update: if isSignedIn() &&
-        (isValidScheduledMessageEdit() || isValidScheduledMessageCancel());
+        (
+          isValidScheduledMessageEdit() ||
+          isValidScheduledMessageCancel() ||
+          isValidDueScheduledMessageSend()
+        );
       allow delete: if isSignedIn() && resource.data.clientId == request.auth.uid;
     }
 

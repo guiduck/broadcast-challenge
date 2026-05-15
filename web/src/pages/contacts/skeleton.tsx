@@ -22,7 +22,7 @@ export function ContactsSkeleton({ showFilters = true }: ContactsSkeletonProps) 
   return (
     <Stack aria-label="Carregando contatos" role="status" spacing={3}>
       {showFilters && (
-        <Card>
+        <Card className="overflow-hidden">
           <CardContent>
             <Stack
               direction={{ xs: "column", md: "row" }}
@@ -30,9 +30,9 @@ export function ContactsSkeleton({ showFilters = true }: ContactsSkeletonProps) 
               alignItems={{ xs: "stretch", md: "center" }}
               justifyContent="space-between"
             >
-              <Stack spacing={0.75}>
+              <Stack spacing={0.75} className="min-w-0 flex-1">
                 <SkeletonBlock height={24} width={90} />
-                <SkeletonBlock height={20} width={330} />
+                <SkeletonBlock height={20} width="min(330px, 100%)" />
               </Stack>
               <Stack
                 direction={{ xs: "column", sm: "row" }}
@@ -47,7 +47,7 @@ export function ContactsSkeleton({ showFilters = true }: ContactsSkeletonProps) 
         </Card>
       )}
 
-      <TableContainer component={Paper}>
+      <TableContainer component={Paper} className="overflow-hidden">
         <Table aria-label="Carregando lista de contatos">
           <TableHead>
             <TableRow>
@@ -67,7 +67,7 @@ export function ContactsSkeleton({ showFilters = true }: ContactsSkeletonProps) 
           </TableHead>
           <TableBody>
             {rows.map((_, index) => (
-              <TableRow key={index}>
+              <TableRow key={index} className="h-[73px]">
                 <TableCell>
                   <Stack direction="row" spacing={1.5} alignItems="center">
                     <SkeletonBlock height={40} width={40} />

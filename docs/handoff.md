@@ -2,12 +2,13 @@
 
 ## Status Atual
 
-- `fase_atual`: processador de mensagens agendadas implementado em código
-- `foco_atual`: validar/deploy real de Firestore e Functions, seguido de polish final do desafio
+- `fase_atual`: polish final do dashboard e da área operacional implementado em código
+- `foco_atual`: validar/deploy real de Firestore, Functions e Hosting antes da entrega pública
 - `resumo`: o app mantém login, cadastro e logout com Firebase Auth, proteção de `/app/*`, garantia
   idempotente de `clients/{uid}`, CRUD realtime de conexões em `/app/connections` e CRUD realtime de
   contatos por conexão em `/app/contacts`, CRUD realtime de mensagens fake em `/app/messages`, com
-  isolamento por `clientId`, e Function agendada que marca mensagens `scheduled` vencidas como `sent`.
+  isolamento por `clientId`, Function agendada que marca mensagens `scheduled` vencidas como `sent` e
+  dashboard com totais realtime de conexões, contatos e mensagens.
 
 ## Decisões Recentes
 
@@ -212,6 +213,16 @@
 - Validação do ajuste de estilo dos hooks locais: `web`: `npm.cmd run typecheck` passou.
 - Validação do ajuste de estilo dos hooks locais: `web`: testes focados de páginas de conexões,
   contatos e mensagens passaram com 6 arquivos e 37 testes.
+- Ajuste de status agendado vencido: a assinatura realtime de mensagens agora resolve mensagens
+  `scheduled` vencidas como `sent` na UI, agenda um timer para a próxima virada sem refresh e tenta
+  persistir a mudança no Firestore com `serverTimestamp()`.
+- `firestore.rules` agora permite a transição estreita de mensagem própria `scheduled` vencida para
+  `sent`, mantendo dados de contato/texto/conexão e exigindo `sentAt`/`updatedAt` como `request.time`.
+- Validação do ajuste de status agendado vencido: `web`: `npm.cmd run typecheck` passou.
+- Validação do ajuste de status agendado vencido: `web`: testes focados de `messages-service`,
+  `use-messages` e página de mensagens passaram com 4 arquivos e 23 testes.
+- Validação do ajuste de status agendado vencido: `web`: `npm.cmd run build` passou. O aviso de chunk
+  acima de 500 kB permanece esperado por Material UI/Firebase neste MVP.
 - Validação documental do README: estrutura, scripts, envs e contratos foram conferidos contra
   `web/package.json`, `functions/package.json`, `firebase.json`, `firestore.indexes.json`,
   `docs/architecture.md`, `docs/domain-model.md`, `docs/firebase-setup.md` e services/types em
@@ -219,11 +230,46 @@
 - Após alinhar o fallback de região das Functions, `web`: `npm.cmd run typecheck` passou.
 - Após alinhar o fallback de região das Functions, `web`: `npm.cmd run test` passou com 23 arquivos e
   114 testes.
+- README atualizado com a seção `SDD Workflow`, documentando o uso de GitHub Spec Kit, boilerplate SDD,
+  protótipo Lovable como referência visual, ciclo `constitution -> specify -> clarify -> plan -> tasks
+  -> implement` e rules/skills usadas para orientar agentes.
+- Spec `008-final-polish-delivery` criada para fechar o desafio com dashboard realtime, polish visual
+  baseado no protótipo Lovable, skeletons proporcionais e checklist final de entrega.
+- Dashboard agora assina `connections`, `contacts` e `messages` por `clientId` e exibe totais reais em
+  `/app/dashboard`, com skeleton de carregamento e alerta controlado em erro.
+- Layout autenticado passou a usar sidebar desktop, menu mobile e fundo em grade clara mais próximos do
+  protótipo Lovable, preservando Material UI/Tailwind e copy em português.
+- Skeletons de dashboard, conexões, contatos e mensagens foram ajustados para acompanhar melhor a
+  geometria dos cards, filtros e tabelas finais.
+- Validação final do polish/dashboard: `web`: `npm.cmd run typecheck` passou.
+- Validação final do polish/dashboard: `web`: `npm.cmd run test` passou com 24 arquivos e 117 testes.
+- Validação final do polish/dashboard: `web`: `npm.cmd run build` passou. O aviso de chunk acima de
+  500 kB permanece esperado por Material UI/Firebase neste MVP.
+- Smoke HTTP local respondeu 200 para `/app/dashboard` no Vite em `http://localhost:5173`; smoke visual
+  autenticado no browser embutido ficou limitado porque a sessão local redirecionou corretamente para
+  `/auth` sem credenciais.
+- Validação operacional local final: `.env` existe na raiz com as chaves públicas obrigatórias do
+  Firebase Web SDK; a confirmação final dos valores reais fica manual antes do deploy.
+- Validação operacional local final: `web`: `npm.cmd run typecheck` passou.
+- Validação operacional local final: `web`: `npm.cmd run test` passou com 24 arquivos e 119 testes.
+- Validação operacional local final: `web`: `npm.cmd run build` passou. O aviso de chunk acima de
+  500 kB permanece esperado por Material UI/Firebase neste MVP.
+- Validação operacional local final: `functions`: `npm.cmd run test` passou com 9 testes.
+- Validação operacional local final: `functions`: `npm.cmd run lint` passou.
+- Validação operacional local final: `functions`: `npm.cmd run build` passou.
+- Deploy Firebase e smoke público serão executados manualmente pelo responsável do projeto; o agente não
+  tentou publicar após essa decisão.
+- README Roadmap atualizado para refletir que o projeto está finalizado em código/documentação e que o
+  restante é checklist final de publicação e smoke manual.
 
 ## Validação Pendente
 
 - Publicar rules, índices e Functions com `firebase deploy --only firestore,functions` antes de validar
   o fluxo completo contra Firebase real em outro ambiente.
+- Publicar Hosting com `firebase deploy --only hosting` ou `firebase deploy` completo após `web` build
+  final.
+- Confirmar manualmente os valores reais do `.env` antes do deploy; o arquivo existe e contém as chaves
+  obrigatórias, mas segredos/valores não foram exibidos no handoff.
 - Validação das rules com Firebase Emulator Suite não foi executada porque `firebase --version` não
   encontrou a Firebase CLI neste ambiente.
 - Smoke real de mensagens ainda precisa ser feito após deploy de Firestore/Functions ou com emuladores:
@@ -245,11 +291,14 @@
 
 - Rodar `firebase deploy --only firestore,functions` para publicar rules, índices e
   `processScheduledMessages`.
-- Revalidar `/app/contacts`, `/app/messages` e o processamento agendado contra Firebase real ou
-  emuladores.
-- Seguir para uma fatia pequena de validação real/deploy e polish final do desafio.
+- Rodar `cd web && npm run build`, voltar para a raiz e executar `firebase deploy` para publicar
+  Hosting junto de Firestore/Functions quando o projeto Firebase estiver pronto.
+- Revalidar `/app/dashboard`, `/app/contacts`, `/app/messages` e o processamento agendado contra
+  Firebase real ou emuladores.
+- Registrar a URL pública final e qualquer limitação conhecida antes de enviar o desafio.
 
 ## Próximo Passo Spec Kit
 
-Rodar `/speckit-specify` usando `docs/next-spec-prompt.md` para a próxima fatia: validação real,
-deploy e polish final do desafio.
+Rodar `/speckit-specify` usando `docs/next-spec-prompt.md` somente se quiser transformar a checklist de
+deploy/validação real em uma fatia operacional separada. Para fechar o desafio sem nova spec, seguir a
+checklist manual de deploy e smoke registrada nos docs.

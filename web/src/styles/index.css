@@ -37,7 +37,8 @@ a {
 
 .app-background {
   background:
-    radial-gradient(circle, rgb(16 24 40 / 10%) 1px, transparent 1px),
-    linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
-  background-size: 24px 24px, auto;
+    linear-gradient(to right, rgb(16 24 40 / 6%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(16 24 40 / 6%) 1px, transparent 1px),
+    linear-gradient(180deg, #fbfcff 0%, #f3f5fb 100%);
+  background-size: 48px 48px, 48px 48px, auto;
 }

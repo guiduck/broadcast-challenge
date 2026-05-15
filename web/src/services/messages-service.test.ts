@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mapMessageDocument, sortMessages } from "./messages-service";
+import {
+  isDueScheduledMessage,
+  mapMessageDocument,
+  resolveDueScheduledMessages,
+  sortMessages,
+} from "./messages-service";
 
 function createSnapshot(data: Record<string, unknown>) {
   return {
@@ -126,5 +131,56 @@ describe("sortMessages", () => {
       "sent",
       "created",
     ]);
+  });
+});
+
+describe("resolveDueScheduledMessages", () => {
+  it("marks due scheduled messages as sent for the local realtime view", () => {
+    const scheduledAt = new Date("2026-05-14T18:26:00.000Z");
+    const now = new Date("2026-05-14T18:27:00.000Z");
+    const [message] = resolveDueScheduledMessages(
+      [
+        {
+          id: "message-1",
+          clientId: "client-1",
+          connectionId: "connection-1",
+          contactIds: ["contact-1"],
+          text: "Agendada vencida",
+          status: "scheduled",
+          scheduledAt,
+          sentAt: null,
+          createdAt: null,
+          updatedAt: null,
+        },
+      ],
+      now,
+    );
+
+    expect(message.status).toBe("sent");
+    expect(message.sentAt).toEqual(scheduledAt);
+    expect(message.updatedAt).toEqual(scheduledAt);
+  });
+
+  it("keeps future scheduled messages as scheduled", () => {
+    const scheduledAt = new Date("2026-05-14T18:28:00.000Z");
+    const now = new Date("2026-05-14T18:27:00.000Z");
+
+    expect(
+      isDueScheduledMessage(
+        {
+          id: "message-1",
+          clientId: "client-1",
+          connectionId: "connection-1",
+          contactIds: ["contact-1"],
+          text: "Agendada futura",
+          status: "scheduled",
+          scheduledAt,
+          sentAt: null,
+          createdAt: null,
+          updatedAt: null,
+        },
+        now,
+      ),
+    ).toBe(false);
   });
 });

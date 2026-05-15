@@ -160,7 +160,8 @@ Objetivo:
 
 Status:
 
-- próximo; README principal e `.env.example` já foram consolidados para onboarding e entrega técnica
+- implementado em código/testes para dashboard realtime, polish visual e skeletons; pendente validação
+  real/deploy por ambiente Firebase
 
 Gate:
 
@@ -174,3 +175,12 @@ Gate:
   concluído em código/testes
 - hooks locais consumidos por destructuring explícito nas páginas, com retornos agrupando
   estado/derivados antes de actions/handlers - concluído em código/testes focados
+- mensagens agendadas vencidas viram `Enviada` no realtime local sem refresh e tentam persistir a
+  transição no Firestore quando as rules estiverem publicadas - concluído em código/testes
+- dashboard com totais realtime de conexões, contatos e mensagens por `clientId` - concluído em
+  código/testes
+- layout autenticado e skeletons alinhados ao protótipo Lovable com Material UI/Tailwind - concluído em
+  código/testes
+- validações locais finais de `web` e `functions` concluídas; deploy e smoke público serão feitos
+  manualmente pelo responsável do projeto
+- deploy final e URL pública - pendente de Firebase CLI/projeto Firebase disponível

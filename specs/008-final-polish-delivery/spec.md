@@ -2,9 +2,32 @@
 
 **Feature Branch**: `008-final-polish-delivery`
 **Created**: 2026-05-14
-**Status**: Ready For Implementation
+**Status**: Clarified And Implemented
 **Input**: Fechar o projeto com validacao/deploy documentado, dashboard util com contagens reais,
 design mais fiel ao prototipo Lovable e skeletons alinhados as telas.
+
+## Clarifications
+
+### Session 2026-05-14
+
+- O dashboard deve contar todos os documentos do usuario autenticado nas colecoes top-level
+  `connections`, `contacts` e `messages`, filtrando apenas por `clientId`; nao deve segmentar contatos
+  por conexao selecionada nem mensagens por status nesta fatia.
+- O total de mensagens inclui `scheduled`, `sent` e `cancelled`, porque o objetivo do dashboard e
+  resumir volume operacional, nao analytics avancado.
+- A aproximacao ao prototipo Lovable deve ser visual e de fluxo: sidebar desktop, navegacao mobile,
+  fundo claro em grade, cards contidos e hierarquia operacional. A producao deve continuar usando
+  Material UI/Tailwind, React Router e Firebase realtime; nao deve copiar TanStack Start, shadcn/Radix
+  ou store mockada do prototipo.
+- "Skeletons pixel perfect" nesta fatia significa preservar geometria, alturas, proporcoes, hierarquia e
+  estados acessiveis equivalentes aos componentes finais. Nao exige snapshot visual 1:1 com o prototipo
+  Lovable, porque a implementacao final usa Material UI.
+- O smoke visual autenticado local depende de uma sessao Firebase valida. Quando nao houver credenciais
+  ou sessao no browser, a validacao aceitavel nesta fatia e: build/testes passando, HTTP 200 nas rotas e
+  registro explicito da limitacao em `docs/handoff.md`.
+- Deploy real, URL publica, billing/servicos de Functions e validacao com Firebase CLI/Emulator Suite
+  permanecem fora da implementacao local desta fatia; devem ser tratados como checklist operacional
+  final sem adicionar produto novo.
 
 ## User Scenarios & Testing
 
@@ -90,5 +113,6 @@ o desafio com os proximos passos objetivos.
 
 ## Next Step
 
-Implementar com escopo pequeno: servico/hook de resumo realtime, dashboard, layout/skeletons, testes e
-closeout documental.
+Produto local concluido. O proximo passo e executar a checklist operacional de deploy/validacao real
+descrita em `docs/next-spec-prompt.md`, registrar URL publica e atualizar o handoff com o resultado do
+smoke final.

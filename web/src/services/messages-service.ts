@@ -9,6 +9,7 @@ import {
   Timestamp,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
   type Firestore,
   type QueryDocumentSnapshot,
@@ -90,6 +91,50 @@ function baseMessageData(userId: string, input: MessageInput) {
   };
 }
 
+export function isDueScheduledMessage(message: Message, now = new Date()) {
+  return (
+    message.status === "scheduled" &&
+    message.scheduledAt !== null &&
+    message.scheduledAt.getTime() <= now.getTime()
+  );
+}
+
+export function resolveDueScheduledMessages(
+  messages: Message[],
+  now = new Date(),
+) {
+  return messages.map((message) => {
+    if (!isDueScheduledMessage(message, now)) return message;
+
+    return {
+      ...message,
+      status: "sent" as const,
+      sentAt: message.sentAt ?? message.scheduledAt,
+      updatedAt: message.updatedAt ?? message.scheduledAt,
+    };
+  });
+}
+
+function filterMessagesByStatus(
+  messages: Message[],
+  status: MessageStatusFilter,
+) {
+  if (status === "all") return messages;
+
+  return messages.filter((message) => message.status === status);
+}
+
+function getNextScheduledDueTime(messages: Message[], now: Date) {
+  const futureDueTimes = messages
+    .filter((message) => message.status === "scheduled" && message.scheduledAt)
+    .map((message) => message.scheduledAt?.getTime() ?? 0)
+    .filter((scheduledTime) => scheduledTime > now.getTime());
+
+  if (futureDueTimes.length === 0) return null;
+
+  return Math.min(...futureDueTimes);
+}
+
 export function subscribeToMessages(
   userId: string,
   connectionId: string,
@@ -98,24 +143,82 @@ export function subscribeToMessages(
   firestore: Firestore | null = db,
 ): Unsubscribe {
   const firestoreDb = requireFirestore(firestore);
+  let dueTimer: ReturnType<typeof setTimeout> | null = null;
   const filters = [
     where("clientId", "==", userId),
     where("connectionId", "==", connectionId),
   ];
 
-  if (status !== "all") {
-    filters.push(where("status", "==", status));
-  }
-
   const messagesQuery = query(collection(firestoreDb, messagesCollection), ...filters);
 
-  return onSnapshot(
+  function clearDueTimer() {
+    if (!dueTimer) return;
+
+    clearTimeout(dueTimer);
+    dueTimer = null;
+  }
+
+  function emitMessages(messages: Message[]) {
+    const now = new Date();
+    const resolvedMessages = resolveDueScheduledMessages(messages, now);
+
+    void markDueScheduledMessagesAsSent(messages, firestoreDb, now).catch(() => {
+      // The UI still resolves due scheduled messages locally while deployed rules/functions catch up.
+    });
+
+    handlers.onData(
+      sortMessages(filterMessagesByStatus(resolvedMessages, status)),
+    );
+
+    clearDueTimer();
+
+    const nextDueTime = getNextScheduledDueTime(messages, now);
+    if (!nextDueTime) return;
+
+    dueTimer = setTimeout(() => {
+      emitMessages(messages);
+    }, nextDueTime - now.getTime() + 250);
+  }
+
+  const unsubscribe = onSnapshot(
     messagesQuery,
     (snapshot) => {
-      handlers.onData(sortMessages(snapshot.docs.map(mapMessageDocument)));
+      const messages = snapshot.docs.map(mapMessageDocument);
+
+      emitMessages(messages);
     },
     handlers.onError,
   );
+
+  return () => {
+    clearDueTimer();
+    unsubscribe();
+  };
+}
+
+export async function markDueScheduledMessagesAsSent(
+  messages: Message[],
+  firestore: Firestore | null = db,
+  now = new Date(),
+) {
+  const dueMessages = messages.filter((message) =>
+    isDueScheduledMessage(message, now),
+  );
+
+  if (dueMessages.length === 0) return;
+
+  const firestoreDb = requireFirestore(firestore);
+  const batch = writeBatch(firestoreDb);
+
+  for (const message of dueMessages) {
+    batch.update(doc(firestoreDb, messagesCollection, message.id), {
+      status: "sent",
+      sentAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  }
+
+  await batch.commit();
 }
 
 export async function createScheduledMessage(

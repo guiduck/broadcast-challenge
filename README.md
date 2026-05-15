@@ -31,6 +31,7 @@ O projeto foi construído com **React**, **TypeScript**, **Vite**, **Firebase Au
 - [Routes](#routes)
 - [Testing](#testing)
 - [Deploy](#deploy)
+- [SDD Workflow](#sdd-workflow)
 - [Architecture Notes](#architecture-notes)
 - [Documentation](#documentation)
 - [Roadmap](#roadmap)
@@ -52,6 +53,7 @@ http://localhost:5173
 - Login, cadastro, restauração de sessão e logout com Firebase Auth.
 - Rotas protegidas para a área operacional em `/app/*`.
 - Garantia idempotente do tenant em `clients/{uid}` após autenticação.
+- Dashboard operacional com totais realtime de conexões, contatos e mensagens do tenant autenticado.
 - CRUD realtime de conexões, onde uma conexão possui apenas `name`.
 - CRUD realtime de contatos por conexão, com campos limitados a `name` e `phone`.
 - CRUD realtime de mensagens fake por conexão e contatos selecionados.
@@ -453,6 +455,39 @@ Antes do deploy final, confirme:
 - Billing/serviços necessários para Functions e Cloud Scheduler habilitados, se exigido.
 - `firestore.rules` e `firestore.indexes.json` publicados.
 
+## SDD Workflow
+
+O projeto foi desenvolvido com uma abordagem **SDD (Spec-Driven Development)** usando o
+[GitHub Spec Kit](https://github.com/github/spec-kit) como fluxo principal de especificação,
+planejamento e implementação.
+
+Antes da implementação, a base documental foi criada a partir de um boilerplate orientado a SDD. Essa
+etapa definiu visão de produto, arquitetura, modelo de domínio, setup Firebase, roadmap, handoff e
+próximos prompts em `docs/`.
+
+Em seguida, foi gerado um protótipo visual no Lovable para orientar a experiência do produto. O prompt
+do protótipo foi preparado com uma skill de **Lovable Prompt Engineer**, e o resultado foi mantido em
+`references/broadcast-hub-prototype/` como referência visual de design, fluxo, densidade de UI,
+transição landing-to-login e direção de design tokens. O protótipo não foi copiado como arquitetura de
+produção; a implementação final usa React/Vite, Material UI, Tailwind CSS, Firebase Auth, Firestore e
+Firebase Functions.
+
+O desenvolvimento das fatias funcionais seguiu o ciclo Spec Kit:
+
+```text
+constitution -> specify -> clarify -> plan -> tasks -> implement
+```
+
+Esse fluxo gerou e refinou os artefatos em `.specify/` e `specs/`, mantendo cada etapa pequena e
+rastreável: bootstrap, autenticação, organização do frontend, conexões realtime, contatos realtime,
+mensagens fake, processador de mensagens agendadas e polish final.
+
+Também foram definidas skills e rules para os agentes ao longo do projeto, registrando preferências de
+arquitetura, organização de pastas, nomenclatura, uso de Material UI/Tailwind, restrições de Firestore,
+isolamento SaaS e closeout documental. Esses acordos ficam em `AGENTS.md`, `.cursor/rules/`,
+`.cursor/skills/`, `.codex/skills/` e `.agents/skills/`, mantendo o desenvolvimento consistente entre
+Cursor e Codex.
+
 ## Architecture Notes
 
 - A arquitetura segue fatias pequenas Spec Kit, com contexto em `docs/` e artefatos em `specs/`.
@@ -462,7 +497,9 @@ Antes do deploy final, confirme:
 - Firestore usa coleções planas: `clients`, `connections`, `contacts`, `messages`.
 - Todo documento operacional possui `clientId`.
 - Regras Firestore são a barreira definitiva de isolamento SaaS.
-- O app evita optimistic update nas listas operacionais; a UI reflete os listeners realtime.
+- O dashboard e as listas operacionais refletem listeners realtime, sem optimistic update nas listas.
+- O app autenticado segue a referência visual do protótipo Lovable com sidebar desktop, navegação mobile
+  e skeletons proporcionais aos estados finais.
 - O código de domínio segue estilo funcional, sem classes de modelo.
 
 ## Documentation
@@ -481,9 +518,16 @@ Documentos principais:
 
 Status atual:
 
-- Bootstrap, autenticação, conexões, contatos, mensagens fake e Function agendada foram implementados em código e testes.
-- Pendente: validação integrada contra Firebase real ou Emulator Suite, deploy final, smoke manual e polish responsivo final.
+- Projeto finalizado em código e documentação para entrega do desafio.
+- Bootstrap, autenticação, conexões, contatos, mensagens fake, Function agendada, dashboard realtime,
+  polish visual final, README técnico e checklist operacional foram concluídos.
+- Validações locais concluídas para frontend e Functions.
 
-Próximo passo recomendado:
+Checklist final de publicação:
 
-- Seguir `docs/next-spec-prompt.md` para criar uma fatia pequena de validação real, deploy e polish final do desafio.
+- Confirmar o `.env` real da raiz antes do build.
+- Rodar build final do frontend.
+- Publicar Firestore Rules, índices, Functions e Hosting no Firebase.
+- Fazer smoke manual na URL pública: landing, login/cadastro, dashboard, conexões, contatos, mensagens,
+  filtros e processamento de agendadas vencidas.
+- Registrar a URL pública final antes de enviar o desafio.
